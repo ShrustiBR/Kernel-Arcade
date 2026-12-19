@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root, [data-theme="dark"] {
+  --bg:#141210; --panel:#1E1B18; --panel2:#2A2520; --line:#5C5346; --rail:#5A6B53;
+  --ink:#E6DFD3; --shadow:#0A0908; --glow:rgba(212,163,89,.55);
+}
+[data-theme="light"] {
+  --bg:#EDE5D5; --panel:#F7F2E7; --panel2:#DFD4C0; --line:#7A6D5B; --rail:#7F9378;
+  --ink:#231F1B; --shadow:#7A6D5B; --glow:rgba(184,93,67,.35);
+}
+html, body { background: var(--bg); color: var(--ink); font-family: VT323, monospace; font-size: 20px; }
+body { margin: 0; image-rendering: pixelated; }
+* { box-sizing: border-box; }
+::selection { background: #D4A359; color: #141210; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px dashed #D4A359; outline-offset: 2px; }
+
+/* ---------- cabinet ---------- */
+.cabinet { background: var(--panel2); border: 6px solid var(--line); box-shadow: 8px 8px 0 var(--shadow), inset 0 0 0 4px var(--shadow); }
+.screen { background: var(--bg); border: 4px solid var(--shadow); box-shadow: inset 0 0 40px rgba(0,0,0,.35); }
+[data-theme="light"] .screen { box-shadow: inset 0 0 30px rgba(122,109,91,.25); }
+
+/* ---------- animation toolkit ---------- */
+@keyframes blink { 0%,49% { opacity:1 } 50%,100% { opacity:0 } }
+.blink { animation: blink 1s steps(1,end) infinite; }
+.blink-slow { animation: blink 1.4s steps(1,end) infinite; }
+@keyframes bulb { 0% { opacity:1; box-shadow:0 0 8px 2px var(--glow) } 25%,100% { opacity:.22; box-shadow:none } }
+.bulb { width:8px; height:8px; background:#D4A359; animation: bulb .8s steps(1,end) infinite; animation-delay: calc(var(--i) * -0.2s); }
+.bulbs-rev .bulb { animation-direction: reverse; }
+@keyframes glowPulse { 0%,100% { filter: drop-shadow(0 0 6px var(--glow)) } 50% { filter: drop-shadow(0 0 22px var(--glow)) } }
+.glow-pulse { animation: glowPulse 2.4s ease-in-out infinite; }
+@keyframes sheen { 0% { transform: translateX(-160%) skewX(-24deg) } 55%,100% { transform: translateX(460%) skewX(-24deg) } }
+.sheen { position:absolute; top:-10%; bottom:-10%; left:0; width:16%; pointer-events:none;
+  background: linear-gradient(90deg, transparent, rgba(255,243,214,.55), transparent); mix-blend-mode: soft-light;
+  animation: sheen 4.2s ease-in-out infinite; }
+@keyframes letterBounce { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-9px) } }
+@keyframes letterFlicker { 0%,86%,100% { opacity:1 } 88% { opacity:.25 } 90% { opacity:1 } 93% { opacity:.4 } 95% { opacity:1 } }
+.letter { display:inline-block; animation: letterBounce 1.6s ease-in-out infinite, letterFlicker 5.5s steps(1,end) infinite;
+  animation-delay: calc(var(--i) * .11s), calc(var(--i) * .63s); }
+@keyframes ticker { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+.ticker { display:flex; width:max-content; white-space:nowrap; animation: ticker 22s linear infinite; }
+@keyframes coinPop { 0% { transform: translateY(0) scale(1) } 40% { transform: translateY(-6px) scale(1.04) } 100% { transform: translateY(0) scale(1) } }
+@keyframes floaty { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-4px) } }
+.floaty { animation: floaty 2s ease-in-out infinite; }
+.pixel-scroll::-webkit-scrollbar { width: 12px; height: 12px; }
+.pixel-scroll::-webkit-scrollbar-track { background: var(--bg); }
+.pixel-scroll::-webkit-scrollbar-thumb { background: var(--line); border: 2px solid var(--bg); }
+@media (prefers-reduced-motion: reduce) { .letter, .ticker, .sheen, .glow-pulse, .floaty { animation: none; } }

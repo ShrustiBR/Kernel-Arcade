@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function userDoc() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function isRole(r) { return signedIn() && exists(userDoc()) && get(userDoc()).data.role == r; }
+    function contestDoc(code) { return get(/databases/$(database)/documents/contests/$(code)).data; }
+
+    // ---------- users: Explorers and Mentors register freely; a profile can never be edited afterwards ----------
+    match /users/{uid} {
+      allow get: if signedIn() && uid == request.auth.uid;
+      allow create: if signedIn() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['name', 'email', 'role', 'usn', 'createdAt'])
+        && request.resource.data.role in ['student', 'mentor'];
+      allow update, delete: if false;
+    }
+
+    // ---------- contests: document id == join code ----------
+    match /contests/{code} {
+      // owner always; an explorer only while the contest is live (that's how a join code is looked up)
+      allow get: if signedIn() && (resource.data.mentorId == request.auth.uid
+        || (isRole('student') && resource.data.status == 'live'));
+      allow list: if signedIn() && resource.data.mentorId == request.auth.uid;
+      allow create: if isRole('mentor')
+        && request.resource.data.mentorId == request.auth.uid
+        && request.resource.data.joinCode == code
+        && request.resource.data.status == 'live';
+      allow update: if signedIn() && resource.data.mentorId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+
+      // explorers who joined with the code
+      match /members/{uid} {
+        allow create: if isRole('student') && uid == request.auth.uid
+          && request.resource.data.uid == uid && contestDoc(code).status == 'live';
+        allow read: if signedIn() && (uid == request.auth.uid || contestDoc(code).mentorId == request.auth.uid);
+      }
+    }
+
+    // ---------- scores ----------
+    // practice (contestId == null): readable ONLY by the explorer who played it.
+    // contest runs: also readable by the mentor who owns that contest — and nobody else.
+    match /scores/{id} {
+      allow read: if signedIn() && (
+        resource.data.uid == request.auth.uid
+        || (resource.data.contestId != null && contestDoc(resource.data.contestId).mentorId == request.auth.uid));
+      allow create: if isRole('student')
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.score is int && request.resource.data.score >= 0 && request.resource.data.score <= 20000
+        && (
+          request.resource.data.contestId == null
+          || (id == request.resource.data.contestId + '_' + request.auth.uid      // one attempt per contest
+              && contestDoc(request.resource.data.contestId).status == 'live'
+              && contestDoc(request.resource.data.contestId).mode == request.resource.data.mode
+              && contestDoc(request.resource.data.contestId).algorithm == request.resource.data.algorithm)
+        );
+      allow update, delete: if false;
+    }
+  }
+}
