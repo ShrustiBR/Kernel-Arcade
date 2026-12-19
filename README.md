@@ -3,6 +3,8 @@
 An 8-bit arcade for learning **Operating Systems** (upgraded from *CPU Rush*).
 Nine server-graded game modes · warm pixel-art cabinet UI · Firebase logins · class contests with join codes.
 
+🔗 **Live demo:** https://kernelarcade.netlify.app
+
 | Panel | Role | What they do |
 |-------|------|--------------|
 | **ARCADE EXPLORERS** | student | Register freely, practise any game, or join a mentor's contest with a 6-character code |
