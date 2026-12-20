@@ -96,7 +96,3 @@ Scores are graded by the Node server, but the browser writes them to Firestore, 
 write from the dev console (the rules cap the range and enforce one contest attempt, but can't verify the "real" value).
 For high-stakes contests, have `/api/submit` write with the Firebase Admin SDK (or return a signed result) and tighten
 the `scores` rule to accept only that.
-
-## Credits
-
-Game engine and the nine OS modes: **CPU Rush** by Mahesh Basavaraj (`web/public/game/algos.js`).
